@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Tópico — Registro de Atención</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #e6f0f8;
+      margin: 0;
+      padding: 20px;
+      color: #0f172a;
+    }
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 48px auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #0f4c81;
+      color: #ffffff;
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .topbar-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .topbar-sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin: 2px 0 0;
+    }
+    .nav-botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      color: #0f4c81;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: #0f4c81;
+    }
+    .sub {
+      margin: 0 0 20px;
+      font-size: 0.92rem;
+      color: #64748b;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+    .kpi-box {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .kpi-valor {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #0f4c81;
+      margin-top: 4px;
+    }
+    .flujo-resumen {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 18px;
+    }
+    .fila-doble {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .grupo {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #ffffff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0f4c81;
+    }
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+    button {
+      padding: 11px 16px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #115e59;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .btn-block {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-azul {
+      background: #0284c7;
+    }
+    .btn-azul:hover {
+      background: #0369a1;
+    }
+    .btn-claro {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .btn-claro:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .btn-salir {
+      background: #475569;
+    }
+    .btn-salir:hover {
+      background: #334155;
+    }
+    .lista-registros {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .item-registro {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #0284c7;
+      border-radius: 8px;
+      padding: 14px 16px;
+
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+    .item-registro p {
+      margin: 0;
+    }
+    .item-registro strong {
+      color: #0f172a;
+    }
+    .vacio {
+      color: #64748b;
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+    #mensaje, #errorLogin {
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .oculto {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      .kpis, .fila-doble {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. LOGIN -->
+    <div class="card login-card" id="pantallaLogin">
+      <h1>Acceso — Tópico</h1>
+      <p class="sub">Ingrese su usuario y contraseña para entrar al panel.</p>
+
+      <form id="formLogin">
+        <div class="grupo">
+          <label for="usuario">Usuario</label>
+          <input type="text" id="usuario" placeholder="Ej. topico" required />
+        </div>
+
+        <div class="grupo">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" placeholder="Ingrese su contraseña" required />
+        </div>
+
+        <button type="submit" class="btn-block">Ingresar</button>
+        <p id="errorLogin"></p>
+      </form>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL TRAS INICIAR SESIÓN -->
+    <div class="oculto" id="appPrivada">
+      <header class="topbar">
+        <div>
+          <p class="topbar-title">Sistema de Tópico — Atención y Registro</p>
+          <p class="topbar-sub">Conectado a Google Forms y Google Sheets</p>
+        </div>
+        <nav class="nav-botones">
+          <button type="button" class="btn-claro" id="navPanel">Panel Principal</button>
+          <button type="button" class="btn-claro" id="navRegistro">Nueva Atención</button>
+          <button type="button" class="btn-claro" id="navHistorial">Ver Registros</button>
+          <button type="button" class="btn-salir" id="btnSalir">Cerrar sesión</button>
+        </nav>
+      </header>
+
+      <!-- 2. PANEL PRINCIPAL -->
+      <section class="card" id="pantallaPanel">
+        <h1>Panel Principal</h1>
+        <p class="sub">Bienvenido al sistema de registro de atención del tópico.</p>
+
+        <div class="kpis">
+          <div class="kpi-box">
+            <div class="kpi-label">Total de atenciones</div>
+            <div class="kpi-valor" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Atenciones de Enfermería</div>
+            <div class="kpi-valor" id="kpiEnfermeria">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Edad promedio</div>
+            <div class="kpi-valor" id="kpiEdadPromedio">0</div>
+          </div>
+        </div>
+
+        <div class="flujo-resumen">
+          <strong>Flujo del sistema:</strong> Login → Panel Principal → Registro de Atención → Google Forms y Sheets.
+        </div>
+
+        <div class="fila-doble">
+          <button type="button" class="btn-block" id="irDesdePanelRegistro">+ Registrar nueva atención</button>
+          <button type="button" class="btn-block btn-azul" id="irDesdePanelHistorial">Ver registros guardados</button>
+        </div>
+      </section>
+
+      <!-- 3. REGISTRO DE ATENCIÓN -->
+      <section class="card oculto" id="pantallaFormulario">
+        <h1>Registro de Atención</h1>
+        <p class="sub">Complete los datos del paciente para guardar la atención en Google Forms.</p>
+
+        <form id="registroTopico">
+          <div class="fila-doble">
+            <div class="grupo">
+              <label for="fecha">Fecha</label>
+              <input type="date" id="fecha" name="entry.1103356311" required />
+            </div>
+            <div class="grupo">
+              <label for="hora">Hora</label>
+              <input type="time" id="hora" name="entry.753552723" required />
+            </div>
+          </div>
+
+          <div class="grupo">
+            <label for="apellidoNombre">Apellido y nombre</label>
+            <input type="text" id="apellidoNombre" name="entry.2123442802" placeholder="Ej. Quispe Mamani, Carla" required />
+          </div>
+
+          <div class="fila-doble">
+            <div class="grupo">
+              <label for="edad">Edad</label>
+              <input type="number" id="edad" name="entry.1163631477" min="1" max="120" required />
+            </div>
+            <div class="grupo">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" name="entry.720740600" required>
+                <option value="">Seleccionar...</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grupo">
+            <label for="especialidad">Especialidad</label>
+            <input type="text" id="especialidad" name="entry.362217374" placeholder="Ej. Enfermería" required />
+          </div>
+
+          <div class="grupo">
+            <label for="anatomiaEnfermeria">Anatomía de enfermería</label>
+            <textarea
+              id="anatomiaEnfermeria"
+              name="entry.818013915"
+              placeholder="Resumen de malestar/síntomas, medicamento o atención brindada..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" id="btnEnviar" class="btn-block">Guardar registro</button>
+          <button type="button" class="btn-block btn-azul" id="btnIrRegistros">Ir a registros guardados</button>
+          <p id="mensaje"></p>
+        </form>
+      </section>
+
+      <!-- 4. HISTORIAL DE REGISTROS -->
+      <section class="card oculto" id="pantallaRegistros">
+        <div class="fila-doble" style="align-items: center; margin-bottom: 12px;">
+          <div>
+            <h1>Registros Guardados (<span id="contadorRegistros">0</span>)</h1>
+            <p class="sub" style="margin-bottom: 0;">Datos cargados desde Google Forms / Google Sheets.</p>
+          </div>
+          <div class="nav-botones" style="justify-content: flex-end;">
+            <button type="button" class="btn-azul" id="btnActualizar">Actualizar</button>
+            <button type="button" id="btnVolverFormulario">Nuevo registro</button>
+          </div>
+        </div>
+
+        <div id="listaRegistros" class="lista-registros">
+          <p class="vacio">Cargando registros...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const USUARIO_VALIDO = "topico";
+    const PASSWORD_VALIDA = "1234";
+
+    const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSfWZBeuNpg-fTTVbYDmas9xS1Ym2B3SzVj4i5J3yTXKUseT1g/formResponse";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_-axK8N5jqR4K0u8aO1c1vLwmuTuH1lQ-kWEQZCopaoeAukLmOOwJbN-q_znBERyHUS0zaDxTkuMq/pub?gid=900698917&single=true&output=csv";
+
+    const pantallaLogin = document.getElementById("pantallaLogin");
+    const appPrivada = document.getElementById("appPrivada");
+    const pantallaPanel = document.getElementById("pantallaPanel");
+    const pantallaFormulario = document.getElementById("pantallaFormulario");
+    const pantallaRegistros = document.getElementById("pantallaRegistros");
+
+    const formLogin = document.getElementById("formLogin");
+    const errorLogin = document.getElementById("errorLogin");
+    const btnSalir = document.getElementById("btnSalir");
+
+    const navPanel = document.getElementById("navPanel");
+    const navRegistro = document.getElementById("navRegistro");
+    const navHistorial = document.getElementById("navHistorial");
+    const irDesdePanelRegistro = document.getElementById("irDesdePanelRegistro");
+    const irDesdePanelHistorial = document.getElementById("irDesdePanelHistorial");
+    const btnIrRegistros = document.getElementById("btnIrRegistros");
+    const btnVolverFormulario = document.getElementById("btnVolverFormulario");
+    const btnActualizar = document.getElementById("btnActualizar");
+
+    const form = document.getElementById("registroTopico");
+    const mensaje = document.getElementById("mensaje");
+    const btnEnviar = document.getElementById("btnEnviar");
+
+    const listaRegistrosEl = document.getElementById("listaRegistros");
+    const contadorRegistrosEl = document.getElementById("contadorRegistros");
+    const kpiTotalEl = document.getElementById("kpiTotal");
+    const kpiEnfermeriaEl = document.getElementById("kpiEnfermeria");
+    const kpiEdadPromedioEl = document.getElementById("kpiEdadPromedio");
+
+    let registrosCargados = [];
+
+    function escaparHTML(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function parsearCSV(textoCSV) {
+      const filas = [];
+      let filaActual = [];
+      let valorActual = "";
+      let dentroComillas = false;
+
+      for (let i = 0; i < textoCSV.length; i++) {
+        const char = textoCSV[i];
+        const siguiente = textoCSV[i + 1];
+
+        if (char === '"') {
+          if (dentroComillas && siguiente === '"') {
+            valorActual += '"';
+            i++;
+          } else {
+            dentroComillas = !dentroComillas;
+          }
+        } else if (char === "," && !dentroComillas) {
+          filaActual.push(valorActual);
+          valorActual = "";
+        } else if ((char === "\n" || char === "\r") && !dentroComillas) {
+          if (char === "\r" && siguiente === "\n") i++;
+          filaActual.push(valorActual);
+          if (filaActual.some((celda) => celda.trim() !== "")) {
+            filas.push(filaActual);
+          }
+          filaActual = [];
+          valorActual = "";
+        } else {
+          valorActual += char;
+        }
+      }
+
+      if (valorActual.length > 0 || filaActual.length > 0) {
+        filaActual.push(valorActual);
+        if (filaActual.some((celda) => celda.trim() !== "")) {
+          filas.push(filaActual);
+        }
+      }
+
+      return filas;
+    }
+
+    function actualizarKPIs() {
+      const total = registrosCargados.length;
+      kpiTotalEl.textContent = total;
+
+      const enfermeriaCount = registrosCargados.filter((r) =>
+        (r.especialidad || "").toLowerCase().includes("enfermer")
+      ).length;
+      kpiEnfermeriaEl.textContent = enfermeriaCount;
+
+      const edades = registrosCargados
+        .map((r) => Number(r.edad))
+        .filter((n) => !Number.isNaN(n) && n > 0);
+
+      if (edades.length === 0) {
+        kpiEdadPromedioEl.textContent = "0";
+      } else {
+        const promedio = edades.reduce((acc, val) => acc + val, 0) / edades.length;
+        kpiEdadPromedioEl.textContent = promedio.toFixed(1);
+      }
+    }
+
+    function renderizarRegistros() {
+      contadorRegistrosEl.textContent = registrosCargados.length;
+      actualizarKPIs();
+
+      if (registrosCargados.length === 0) {
+        listaRegistrosEl.innerHTML = '<p class="vacio">No hay registros todavía en Google Forms.</p>';
+        return;
+      }
+
+      listaRegistrosEl.innerHTML = registrosCargados
+        .map((r) => `
+          <div class="item-registro">
+            <p><strong>fecha:</strong> ${escaparHTML(r.fecha)}</p>
+            <p><strong>hora:</strong> ${escaparHTML(r.hora)}</p>
+            <p><strong>apellido y nombre:</strong> ${escaparHTML(r.apellidoNombre)}</p>
+            <p><strong>edad:</strong> ${escaparHTML(r.edad)}</p>
+            <p><strong>sexo:</strong> ${escaparHTML(r.sexo)}</p>
+            <p><strong>especialidad:</strong> ${escaparHTML(r.especialidad)}</p>
+            <p><strong>anatomia de enfermeria:</strong> ${escaparHTML(r.anatomiaEnfermeria)}</p>
+          </div>
+        `)
+        .join("");
+    }
+
+    async function cargarRegistrosDesdeSheet() {
+      listaRegistrosEl.innerHTML = '<p class="vacio">Cargando registros desde Google Sheets...</p>';
+
+      try {
+        const separador = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const resp = await fetch(`${SHEET_CSV_URL}${separador}t=${Date.now()}`);
+        if (!resp.ok) throw new Error("Error al leer CSV");
+
+        const csvTexto = await resp.text();
+        const filas = parsearCSV(csvTexto);
+
+        const datos = filas.slice(1).map((cols) => ({
+          fecha: cols[1] || "",
+          hora: cols[2] || "",
+          apellidoNombre: cols[3] || "",
+          edad: cols[4] || "",
+          sexo: cols[5] || "",
+          especialidad: cols[6] || "",
+          anatomiaEnfermeria: cols[7] || ""
+        }));
+
+        registrosCargados = datos.reverse();
+        renderizarRegistros();
+      } catch (e) {
+        listaRegistrosEl.innerHTML = '<p class="vacio">No se pudieron cargar los registros. Verifica la publicación CSV.</p>';
+      }
+    }
+
+    function ocultarVistasPrivadas() {
+      pantallaPanel.classList.add("oculto");
+      pantallaFormulario.classList.add("oculto");
+      pantallaRegistros.classList.add("oculto");
+    }
+
+    function mostrarPanel() {
+      pantallaLogin.classList.add("oculto");
+      appPrivada.classList.remove("oculto");
+      ocultarVistasPrivadas();
+      pantallaPanel.classList.remove("oculto");
+      cargarRegistrosDesdeSheet();
+    }
+
+    function mostrarFormulario() {
+      pantallaLogin.classList.add("oculto");
+      appPrivada.classList.remove("oculto");
+      ocultarVistasPrivadas();
+      pantallaFormulario.classList.remove("oculto");
+      cargarFechaHoraActual();
+    }
+
+    function mostrarRegistros() {
+      pantallaLogin.classList.add("oculto");
+      appPrivada.classList.remove("oculto");
+      ocultarVistasPrivadas();
+      pantallaRegistros.classList.remove("oculto");
+      cargarRegistrosDesdeSheet();
+    }
+
+    function mostrarLogin() {
+      sessionStorage.removeItem("topicoAutenticado");
+      appPrivada.classList.add("oculto");
+      pantallaLogin.classList.remove("oculto");
+      formLogin.reset();
+      errorLogin.textContent = "";
+    }
+
+    if (sessionStorage.getItem("topicoAutenticado") === "true") {
+      mostrarPanel();
+    }
+
+    formLogin.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const userInput = document.getElementById("usuario").value.trim();
+      const passInput = document.getElementById("password").value;
+
+      if (userInput === USUARIO_VALIDO && passInput === PASSWORD_VALIDA) {
+        sessionStorage.setItem("topicoAutenticado", "true");
+        errorLogin.textContent = "";
+        mostrarPanel();
+      } else {
+        errorLogin.style.color = "#b91c1c";
+        errorLogin.textContent = "Usuario o contraseña incorrectos.";
+      }
+    });
+
+    navPanel.addEventListener("click", mostrarPanel);
+    navRegistro.addEventListener("click", mostrarFormulario);
+    navHistorial.addEventListener("click", mostrarRegistros);
+    irDesdePanelRegistro.addEventListener("click", mostrarFormulario);
+    irDesdePanelHistorial.addEventListener("click", mostrarRegistros);
+    btnIrRegistros.addEventListener("click", mostrarRegistros);
+    btnVolverFormulario.addEventListener("click", mostrarFormulario);
+    btnActualizar.addEventListener("click", cargarRegistrosDesdeSheet);
+    btnSalir.addEventListener("click", mostrarLogin);
+
+    function cargarFechaHoraActual() {
+      const ahora = new Date();
+      document.getElementById("fecha").value = ahora.toISOString().split("T")[0];
+      document.getElementById("hora").value = ahora.toTimeString().slice(0, 5);
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnEnviar.disabled = true;
+      mensaje.style.color = "#0f4c81";
+      mensaje.textContent = "Guardando en Google Forms...";
+
+      try {
+        await fetch(FORM_ACTION, {
+          method: "POST",
+          mode: "no-cors",
+          body: new FormData(form)
+        });
+
+        mensaje.style.color = "#0f766e";
+        mensaje.textContent = "¡Listo! Registro guardado en Google Forms.";
+        form.reset();
+        cargarFechaHoraActual();
+      } catch (err) {
+        mensaje.style.color = "#b91c1c";
+        mensaje.textContent = "Error al enviar. Revisa tu conexión a internet.";
+      } finally {
+        btnEnviar.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
